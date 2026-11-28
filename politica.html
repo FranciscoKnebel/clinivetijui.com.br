@@ -42,6 +42,19 @@
 
 <body>
 
+  <aside class="cookie-banner" data-cookie-banner aria-label="Preferências de cookies" hidden>
+    <p class="cookie-banner__text">
+      Usamos cookies de análise (Google Analytics) para entender como o site é utilizado. Eles só são ativados se você
+      aceitar. <a href="politica.html">Saiba mais</a>
+    </p>
+    <div class="cookie-banner__actions">
+      <button class="cookie-banner__button cookie-banner__button--accept" type="button"
+        data-cookie-accept>Aceitar</button>
+      <button class="cookie-banner__button cookie-banner__button--reject" type="button"
+        data-cookie-reject>Recusar</button>
+    </div>
+  </aside>
+
   <header class="page-header">
     <a class="page-header__back" href="index.html">&#8592; Voltar ao início</a>
     <picture>
@@ -65,6 +78,11 @@
         <p>
           O mapa de localização é carregado apenas quando você clica em "Carregar mapa". Ao carregá-lo, o Google poderá
           coletar dados e utilizar cookies, conforme a política de privacidade do Google.
+        </p>
+        <p>
+          Com o seu consentimento, usamos o Google Analytics para medir a audiência do site de forma agregada. Os
+          cookies de análise só são ativados depois que você escolhe "Aceitar" no aviso de cookies, e a escolha pode
+          ser alterada a qualquer momento em "Preferências de cookies", no rodapé.
         </p>
         <p>
           Para o documento completo, acesse o PDF abaixo.
@@ -106,8 +124,12 @@
     <p class="footer__copy">© 2026 Clinivet. Todos os direitos reservados.</p>
     <p class="footer__tech">
       <a href="https://knebel.inf.br" target="_blank" rel="noopener noreferrer">Contato técnico</a>
+      <span aria-hidden="true"> · </span>
+      <button class="footer__cookie" type="button" data-cookie-settings>Preferências de cookies</button>
     </p>
   </footer>
+
+  <script src="analytics.js" defer></script>
 
 </body>
 

@@ -98,6 +98,19 @@
 
 <body>
 
+  <aside class="cookie-banner" data-cookie-banner aria-label="Preferências de cookies" hidden>
+    <p class="cookie-banner__text">
+      Usamos cookies de análise (Google Analytics) para entender como o site é utilizado. Eles só são ativados se você
+      aceitar. <a href="politica.html">Saiba mais</a>
+    </p>
+    <div class="cookie-banner__actions">
+      <button class="cookie-banner__button cookie-banner__button--accept" type="button"
+        data-cookie-accept>Aceitar</button>
+      <button class="cookie-banner__button cookie-banner__button--reject" type="button"
+        data-cookie-reject>Recusar</button>
+    </div>
+  </aside>
+
   <header class="hero">
     <picture>
       <source srcset="logo-640.webp" type="image/webp">
@@ -248,10 +261,13 @@
     <p class="footer__copy">© 2026 Clinivet. Todos os direitos reservados.</p>
     <p class="footer__tech">
       <a href="https://knebel.inf.br" target="_blank" rel="noopener noreferrer">Contato técnico</a>
+      <span aria-hidden="true"> · </span>
+      <button class="footer__cookie" type="button" data-cookie-settings>Preferências de cookies</button>
     </p>
   </footer>
 
   <script src="script.js" defer></script>
+  <script src="analytics.js" defer></script>
 
 </body>
 

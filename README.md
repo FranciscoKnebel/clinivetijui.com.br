@@ -16,3 +16,8 @@ npm run lint:html  # valida o HTML das páginas
 ```
 
 O workflow `Validate` roda a validação de HTML e a checagem de links internos em cada pull request.
+
+## Analytics
+
+O Google Analytics 4 é carregado apenas depois que o visitante aceita o aviso de cookies. Para ativar a medição,
+substitua o placeholder `G-XXXXXXXXXX` em [`analytics.js`](analytics.js) pelo ID de medição da propriedade GA4.
