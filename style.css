@@ -95,6 +95,20 @@ a:hover {
   opacity: 0.8;
 }
 
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #314230;
+  outline-offset: 2px;
+}
+
+.hero a:focus-visible,
+.hero button:focus-visible,
+.footer a:focus-visible,
+.footer button:focus-visible,
+.page-header a:focus-visible {
+  outline-color: #ffffff;
+}
+
 .icon {
   width: 1em;
   height: 1em;
