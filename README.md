@@ -19,5 +19,5 @@ O workflow `Validate` roda a validação de HTML e a checagem de links internos 
 
 ## Analytics
 
-O Google Analytics 4 é carregado apenas depois que o visitante aceita o aviso de cookies. Para ativar a medição,
-substitua o placeholder `G-XXXXXXXXXX` em [`analytics.js`](analytics.js) pelo ID de medição da propriedade GA4.
+O Google Analytics 4 é carregado apenas depois que o visitante aceita o aviso de cookies. O ID de medição da
+propriedade fica em [`analytics.js`](analytics.js).

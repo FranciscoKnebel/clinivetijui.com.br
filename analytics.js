@@ -1,9 +1,8 @@
 (function () {
   "use strict";
 
-  // Substitua pelo ID de medição do GA4 (formato G-XXXXXXXXXX).
-  // Google Analytics > Administrador > Fluxos de dados > seu site.
-  var GA_MEASUREMENT_ID = "G-XXXXXXXXXX";
+  // ID de medição do GA4 (Google Analytics > Administrador > Fluxos de dados).
+  var GA_MEASUREMENT_ID = "G-VC1H3NBJ1R";
   var STORAGE_KEY = "clinivet-cookie-consent";
 
   var banner = document.querySelector("[data-cookie-banner]");
