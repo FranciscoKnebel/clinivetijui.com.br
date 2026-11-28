@@ -21,8 +21,7 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="favicon-180.png">
 
-  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -30,7 +29,10 @@
 
   <header class="page-header">
     <a class="page-header__back" href="index.html">&#8592; Voltar ao início</a>
-    <img class="page-header__logo" src="logo.png" alt="Clinivet">
+    <picture>
+      <source srcset="logo-640.webp" type="image/webp">
+      <img class="page-header__logo" src="logo-640.png" alt="Clinivet" width="640" height="240" decoding="async">
+    </picture>
   </header>
 
   <main>
@@ -44,6 +46,10 @@
         </p>
         <p>
           As informações são tratadas em conformidade com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).
+        </p>
+        <p>
+          O mapa de localização é carregado apenas quando você clica em "Carregar mapa". Ao carregá-lo, o Google poderá
+          coletar dados e utilizar cookies, conforme a política de privacidade do Google.
         </p>
         <p>
           Para o documento completo, acesse o PDF abaixo.
@@ -77,7 +83,11 @@
   </main>
 
   <footer class="footer">
-    <img class="footer__logo" src="logo.png" alt="Clinivet">
+    <picture>
+      <source srcset="logo-640.webp" type="image/webp">
+      <img class="footer__logo" src="logo-640.png" alt="Clinivet" width="640" height="240" loading="lazy"
+        decoding="async">
+    </picture>
     <p class="footer__copy">© 2026 Clinivet. Todos os direitos reservados.</p>
     <p class="footer__tech">
       <a href="https://knebel.inf.br" target="_blank" rel="noopener noreferrer">Contato técnico</a>
