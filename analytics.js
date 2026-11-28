@@ -136,4 +136,25 @@
       }
     });
   }
+
+  // Mantém as outras abas abertas em sincronia com a escolha salva.
+  window.addEventListener("storage", function (event) {
+    if (event.key !== null && event.key !== STORAGE_KEY) {
+      return;
+    }
+
+    if (event.newValue === "granted") {
+      hideBanner();
+      loadAnalytics();
+      return;
+    }
+
+    revokeAnalytics();
+
+    if (event.newValue === "denied") {
+      hideBanner();
+    } else {
+      showBanner();
+    }
+  });
 })();
