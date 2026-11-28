@@ -4,25 +4,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clinivet - Centro Clínico Veterinário</title>
+  <title>Clinivet | Clínica Veterinária 24h em Ijuí, RS</title>
 
   <meta name="author" content="Francisco Paiva Knebel">
   <meta name="description"
     content="Clinivet, Centro Clínico Veterinário em Ijuí, RS. Plantão 24h. Consultas, cirurgias, vacinação, internação e mais.">
+  <link rel="canonical" href="https://clinivetijui.com.br/">
 
-  <meta property="og:title" content="Clinivet">
+  <meta property="og:title" content="Clinivet | Clínica Veterinária 24h em Ijuí, RS">
   <meta property="og:description" content="Centro Clínico Veterinário em Ijuí, RS. Plantão 24h.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://clinivetijui.com.br/logo.png">
-  <meta property="og:url" content="https://clinivetijui.com.br">
+  <meta property="og:image" content="https://clinivetijui.com.br/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Clinivet — Centro Clínico Veterinário">
+  <meta property="og:url" content="https://clinivetijui.com.br/">
   <meta property="og:site_name" content="Clinivet">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Clinivet | Clínica Veterinária 24h em Ijuí, RS">
+  <meta name="twitter:description" content="Centro Clínico Veterinário em Ijuí, RS. Plantão 24h.">
+  <meta name="twitter:image" content="https://clinivetijui.com.br/og-image.jpg">
+  <meta name="twitter:image:alt" content="Clinivet — Centro Clínico Veterinário">
+  <meta name="theme-color" content="#4a6645">
 
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="favicon-180.png">
+  <link rel="manifest" href="site.webmanifest">
 
   <link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VeterinaryCare",
+      "name": "Clinivet — Centro Clínico Veterinário",
+      "url": "https://clinivetijui.com.br/",
+      "image": "https://clinivetijui.com.br/og-image.jpg",
+      "logo": "https://clinivetijui.com.br/logo-640.png",
+      "telephone": "+55-55-3332-2538",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Rua 25 de Julho, 217",
+        "addressLocality": "Ijuí",
+        "addressRegion": "RS",
+        "postalCode": "98700-235",
+        "addressCountry": "BR"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": -28.3836574,
+        "longitude": -53.9148688
+      },
+      "hasMap": "https://maps.app.goo.gl/rib3Qs5mKVwsz7TE7",
+      "sameAs": [
+        "https://www.facebook.com/clinivetijui/",
+        "https://www.instagram.com/clinivetijui/"
+      ],
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "08:00",
+          "closes": "12:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "13:30",
+          "closes": "18:30"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": "Saturday",
+          "opens": "08:00",
+          "closes": "12:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+          "opens": "00:00",
+          "closes": "23:59",
+          "description": "Plantão 24 horas"
+        }
+      ]
+    }
+  </script>
 </head>
 
 <body>
@@ -33,7 +104,7 @@
       <img class="hero__logo" src="logo-640.png" alt="Clinivet - Centro Clínico Veterinário" width="640" height="240"
         decoding="async">
     </picture>
-    <p class="hero__subtitle">Clinivet, Centro Clínico Veterinário, Plantão 24h</p>
+    <h1 class="hero__subtitle">Clinivet, Centro Clínico Veterinário, Plantão 24h</h1>
     <p class="hero__subtitle_2">Há 15 anos cuidando do seu pet em todas as fases da vida</p>
     <p class="hero__subtitle_2">Humanização, Empatia e Confiança</p>
   </header>
@@ -42,7 +113,7 @@
     <div class="container">
 
       <div class="card">
-        <p class="card__label">Horário de Atendimento</p>
+        <h2 class="card__label">Horário de Atendimento</h2>
         <div class="contact-rows">
           <div class="contact-row">
             <span class="contact-row__label">Recepção: Segunda a Sexta</span>
@@ -64,7 +135,7 @@
       </div>
 
       <div class="card">
-        <p class="card__label">Contatos</p>
+        <h2 class="card__label">Contatos</h2>
         <div class="contact-rows">
           <div class="contact-row">
             <span class="contact-row__label">Emergência</span>
@@ -96,7 +167,7 @@
       </div>
 
       <div class="card">
-        <p class="card__label">Redes Sociais</p>
+        <h2 class="card__label">Redes Sociais</h2>
         <div class="social-buttons">
           <a class="social-btn social-btn--facebook" href="https://www.facebook.com/clinivetijui/" target="_blank"
             rel="noopener noreferrer">
@@ -120,7 +191,7 @@
       </div>
 
       <div class="card">
-        <p class="card__label">Endereço</p>
+        <h2 class="card__label">Endereço</h2>
         <address>
           Rua 25 de Julho, 217, Centro<br>
           Ijuí, RS, 98700-235
@@ -143,7 +214,7 @@
       </div>
 
       <div class="card">
-        <p class="card__label">Serviços</p>
+        <h2 class="card__label">Serviços</h2>
         <div class="pills">
           <span class="pill">Banho e Tosa</span>
           <span class="pill">Plantão</span>
