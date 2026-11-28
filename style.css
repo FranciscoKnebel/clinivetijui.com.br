@@ -205,6 +205,13 @@ address {
   color: #25D366;
 }
 
+.contact-row__value--emergency a,
+.contact-row__value--whatsapp a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .contact-row a {
   color: inherit;
 }
