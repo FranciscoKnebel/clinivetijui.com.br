@@ -454,22 +454,29 @@ address {
 }
 
 .footer__tech {
-  font-size: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 8px;
+  font-size: 12px;
   color: rgba(255, 255, 255, 0.85);
 }
 
-.footer__tech a {
+.footer__tech a,
+.footer__cookie {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
   color: rgba(255, 255, 255, 0.9);
+  font: inherit;
   text-decoration: underline;
 }
 
 .footer__cookie {
-  padding: 0;
   border: 0;
   background: none;
-  color: rgba(255, 255, 255, 0.9);
-  font: inherit;
-  text-decoration: underline;
   cursor: pointer;
 }
 
@@ -632,5 +639,67 @@ address {
 
   .policy-buttons {
     flex-direction: column;
+  }
+}
+
+/* CTA fixo de atendimento no mobile */
+.mobile-cta {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .mobile-cta {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9;
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid #c8e6a0;
+    background: #ffffff;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .has-cookie-banner .mobile-cta {
+    display: none;
+  }
+
+  .mobile-cta__action {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-cta__action .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .mobile-cta__action--call {
+    background: #4a6645;
+  }
+
+  .mobile-cta__action--whatsapp {
+    background: #0f7a3d;
+  }
+
+  .mobile-cta__action:focus-visible {
+    outline-color: #ffffff;
+    outline-offset: -4px;
+  }
+
+  .footer {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }

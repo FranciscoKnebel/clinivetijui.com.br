@@ -84,6 +84,7 @@
       return;
     }
     banner.hidden = false;
+    document.body.classList.add("has-cookie-banner");
   }
 
   function hideBanner() {
@@ -91,6 +92,7 @@
       return;
     }
     banner.hidden = true;
+    document.body.classList.remove("has-cookie-banner");
   }
 
   function decide(choice) {
@@ -157,4 +159,55 @@
       showBanner();
     }
   });
+
+  function trackEvent(name, params) {
+    if (typeof window.gtag !== "function") {
+      return;
+    }
+    window.gtag("event", name, params);
+  }
+
+  // Mede cliques de contato; só envia depois do consentimento, quando gtag existe.
+  document.addEventListener(
+    "click",
+    function (event) {
+      var target = event.target;
+      if (!target || typeof target.closest !== "function") {
+        return;
+      }
+
+      var link = target.closest("a, button");
+      if (!link) {
+        return;
+      }
+
+      var href = link.getAttribute("href") || "";
+      var location = link.getAttribute("data-ga-location") || "unknown";
+
+      if (href.indexOf("tel:") === 0) {
+        trackEvent("contact_phone", { link_location: location });
+        return;
+      }
+
+      if (href.indexOf("https://wa.me/") === 0 || href.indexOf("https://api.whatsapp.com/") === 0) {
+        trackEvent("contact_whatsapp", { link_location: location });
+        return;
+      }
+
+      if (href.indexOf("facebook.com") !== -1) {
+        trackEvent("social_click", { link_location: location, network: "facebook" });
+        return;
+      }
+
+      if (href.indexOf("instagram.com") !== -1) {
+        trackEvent("social_click", { link_location: location, network: "instagram" });
+        return;
+      }
+
+      if (link.getAttribute("data-ga-event") === "map_load") {
+        trackEvent("map_load", { link_location: location });
+      }
+    },
+    true
+  );
 })();
