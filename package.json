@@ -3,6 +3,11 @@
   "homepage": "https://clinivetijui.com.br",
   "author": "Francisco Paiva Knebel <francisco@knebel.inf.br>",
   "scripts": {
-    "start": "npx serve . --listen 3000"
+    "start": "serve . --listen 3000",
+    "lint:html": "html-validate index.html politica.html 404.html"
+  },
+  "devDependencies": {
+    "html-validate": "^11.23.0",
+    "serve": "^14.2.8"
   }
 }
