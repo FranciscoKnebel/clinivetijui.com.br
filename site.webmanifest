@@ -1,0 +1,22 @@
+{
+  "name": "Clinivet - Centro Clínico Veterinário",
+  "short_name": "Clinivet",
+  "description": "Centro Clínico Veterinário em Ijuí, RS. Plantão 24h.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f5",
+  "theme_color": "#4a6645",
+  "icons": [
+    {
+      "src": "favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
