@@ -162,7 +162,7 @@
     </div>
   </header>
 
-  <main id="conteudo">
+  <main id="conteudo" tabindex="-1">
     <div class="hero">
       <div class="wrap hero-inner">
         <div class="intro">
@@ -173,25 +173,27 @@
           <h1>Cuidando do seu pet há <span>15 anos</span>.</h1>
           <p class="intro-text">Atendimento veterinário em todas as fases da vida do seu pet, com plantão 24 horas
             para emergências.</p>
-          <div class="actions">
-            <a class="button" href="https://wa.me/555533322538" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg>
-              <span><span class="action-prefix">Falar no </span>WhatsApp</span>
-            </a>
-            <a class="button button--outline" href="#localizacao">
-              <svg class="icon" aria-hidden="true"><use href="#pin"/></svg>
-              Como chegar
-            </a>
-          </div>
-          <div class="contacts">
-            <a href="https://www.instagram.com/clinivetijui/" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" aria-hidden="true"><use href="#instagram"/></svg>
-              Instagram
-            </a>
-            <a href="https://www.facebook.com/clinivetijui/" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" aria-hidden="true"><use href="#facebook"/></svg>
-              Facebook
-            </a>
+          <div class="intro-links">
+            <div class="actions">
+              <a class="button" href="https://wa.me/555533322538" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" aria-hidden="true"><use href="#whatsapp"/></svg>
+                <span><span class="action-prefix">Falar no </span>WhatsApp</span>
+              </a>
+              <a class="button button--outline" href="#localizacao">
+                <svg class="icon" aria-hidden="true"><use href="#pin"/></svg>
+                Como chegar
+              </a>
+            </div>
+            <div class="contacts" role="group" aria-label="Redes sociais da Clinivet">
+              <a href="https://www.instagram.com/clinivetijui/" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" aria-hidden="true"><use href="#instagram"/></svg>
+                Instagram
+              </a>
+              <a href="https://www.facebook.com/clinivetijui/" target="_blank" rel="noopener noreferrer">
+                <svg class="icon" aria-hidden="true"><use href="#facebook"/></svg>
+                Facebook
+              </a>
+            </div>
           </div>
         </div>
         <div class="portrait" aria-hidden="true">
@@ -429,7 +431,7 @@
     </section>
     <div class="wrap social">
       <p>Humanização, empatia e confiança</p>
-      <div class="contacts">
+      <div class="contacts" role="group" aria-label="Redes sociais da Clinivet">
         <a href="https://www.instagram.com/clinivetijui/" target="_blank" rel="noopener noreferrer">
           <svg class="icon" aria-hidden="true"><use href="#instagram"/></svg>
           Instagram
@@ -448,8 +450,6 @@
       <div class="footer-links">
         <a href="politica.html">Política de Privacidade</a>
         <a href="formulario.pdf" target="_blank" rel="noopener noreferrer">Formulário de Cessão (PDF)</a>
-      </div>
-      <div class="footer-links">
         <button type="button" data-cookie-settings hidden>Preferências de cookies</button>
         <a href="https://knebel.inf.br" target="_blank" rel="noopener noreferrer">Contato técnico</a>
       </div>

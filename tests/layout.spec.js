@@ -1,0 +1,87 @@
+const { test, expect } = require("@playwright/test");
+const { join } = require("node:path");
+
+test.beforeEach(async ({ page }) => {
+  // Sirva os arquivos locais sem abrir o mapa nem enviar dados aos serviços externos.
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== "https://clinivet.test") return route.abort();
+    return route.fulfill({ path: join(__dirname, "..", url.pathname) });
+  });
+  await page.goto("https://clinivet.test/index.html");
+  await page.evaluate(() => document.fonts.ready);
+});
+
+test("as redes sociais ficam sob os respectivos botões e continuam no fim da página", async ({ page }) => {
+  const groups = page.getByRole("group", { name: "Redes sociais da Clinivet" });
+  await expect(groups).toHaveCount(2);
+  for (const group of await groups.all()) {
+    for (const name of ["Instagram", "Facebook"]) {
+      const link = group.getByRole("link", { name, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", `https://www.${name.toLowerCase()}.com/clinivetijui/`);
+    }
+  }
+
+  for (const width of [320, 360, 390, 760, 761, 768, 896, 897, 1024, 1088, 1089, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const links = await page.locator(".intro a").evaluateAll((items) => items.map((link) => {
+      const box = link.getBoundingClientRect();
+      // Meça o ícone e o texto, pois a área clicável pode ocupar toda a coluna.
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      const label = range.getBoundingClientRect();
+      return { top: box.top, height: box.height, center: box.x + box.width / 2, label: label.x + label.width / 2 };
+    }));
+    expect(links).toHaveLength(4);
+    expect(links[0].top, `${width}px`).toBe(links[1].top);
+    expect(links[2].top, `${width}px`).toBe(links[3].top);
+    for (const i of [0, 1]) {
+      expect(Math.abs(links[i].center - links[i + 2].label), `${width}px`).toBeLessThan(1);
+      expect(links[i + 2].height).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
+test("ampliar o texto mantém o conteúdo dentro da tela", async ({ page }) => {
+  await page.locator("details").evaluate((element) => { element.open = true; });
+  for (const scale of [100, 125, 200]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = size + "%"; }, scale);
+    for (const width of [320, 390, 561, 768, 900, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(overflow, `${width}px, texto a ${scale}%`).toBe(0);
+    }
+  }
+});
+
+test("o aviso de cookies não encobre o foco e devolve o foco às preferências", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 720 });
+  await page.locator(".intro .actions a").last().focus();
+  for (const name of ["Instagram", "Facebook"]) {
+    await page.keyboard.press("Tab");
+    const link = page.locator(".intro").getByRole("link", { name });
+    await expect(link).toBeFocused();
+    const box = await link.boundingBox();
+    const banner = await page.locator("[data-cookie-banner]").boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(banner.y);
+  }
+
+  const settings = page.locator("[data-cookie-settings]");
+  await settings.press("Enter");
+  await expect(page.locator("[data-cookie-reject]")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(settings).toBeFocused();
+});
+
+test("axe não encontra violações na página inicial", async ({ page }) => {
+  await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const issues = await page.evaluate(async () => {
+      const { violations } = await axe.run(document);
+      return violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)]);
+    });
+    expect(issues, `${width}px`).toEqual([]);
+  }
+});

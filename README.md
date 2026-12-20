@@ -15,7 +15,15 @@ npm start          # http://localhost:3000
 npm run lint:html  # valida o HTML das páginas
 ```
 
-O workflow `Validate` roda a validação de HTML e a checagem de links internos em cada pull request.
+O workflow `Validate` verifica HTML, links internos, layout e acessibilidade em cada pull request.
+Para rodar os testes de navegador localmente, instale o Chromium do Playwright uma vez e execute os testes.
+
+```bash
+npx playwright install --only-shell chromium
+npm test
+```
+
+Para incluir Firefox e WebKit, use `npx playwright install` e `npm test -- --browser=all`.
 
 ## Contatos
 

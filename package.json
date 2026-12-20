@@ -4,9 +4,12 @@
   "author": "Francisco Paiva Knebel <francisco@knebel.inf.br>",
   "scripts": {
     "start": "serve . --listen 3000",
+    "test": "playwright test",
     "lint:html": "html-validate index.html politica.html 404.html"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "axe-core": "^4.14.1",
     "html-validate": "^11.23.0",
     "serve": "^14.2.8"
   }
