@@ -292,11 +292,37 @@
       <div class="wrap location-inner">
         <div>
           <h2>Como chegar</h2>
-          <address>Rua 25 de Julho, 217, Centro<br>Ijuí, RS, 98700-235</address>
-          <a class="text-link" href="https://maps.app.goo.gl/rib3Qs5mKVwsz7TE7" target="_blank" rel="noopener noreferrer">
-            Abrir no Google Maps
-            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg>
-          </a>
+          <address>
+            <a class="text-link" href="https://maps.app.goo.gl/rib3Qs5mKVwsz7TE7" target="_blank"
+              rel="noopener noreferrer">
+              <span id="clinic-address">Rua 25 de Julho, 217, Centro<br>Ijuí, RS, 98700-235</span>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg>
+            </a>
+          </address>
+          <div class="copy-address" hidden>
+            <button type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="13" height="13" rx="2"/>
+                <path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/>
+              </svg>
+              Copiar endereço
+            </button>
+            <span role="status"></span>
+          </div>
+          <div class="routes" role="group" aria-label="Traçar rota até a Clinivet">
+            <a class="button" href="https://www.google.com/maps/dir/?api=1&amp;destination=-28.3836574%2C-53.9148688"
+              target="_blank" rel="noopener noreferrer" aria-label="Traçar rota no Google Maps">
+              <svg class="icon" aria-hidden="true"><use href="#pin"/></svg>
+              Google Maps
+            </a>
+            <a class="button button--outline" href="https://www.waze.com/ul?ll=-28.3836574%2C-53.9148688&amp;navigate=yes"
+              target="_blank" rel="noopener noreferrer" aria-label="Traçar rota no Waze">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M21 3 3 11l8 2 2 8 8-18Z"/>
+              </svg>
+              Waze
+            </a>
+          </div>
           <h3>Telefone e WhatsApp</h3>
           <div class="contacts">
             <a href="tel:+555533322538">
