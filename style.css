@@ -474,9 +474,12 @@ button {
   min-height: 2.75rem;
 }
 
-.location h3 {
-  margin-top: 1.75rem;
+.contact-title {
   font-size: 1.25rem;
+}
+
+.location .contacts {
+  margin-bottom: 1.75rem;
 }
 
 .contacts,
