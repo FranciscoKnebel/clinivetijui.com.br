@@ -50,6 +50,62 @@
     });
   });
 
+  var instagram = document.querySelector(".instagram");
+  if (instagram) {
+    var showPosts = instagram.querySelector("button");
+    var feed = document.getElementById("instagram-feed");
+    var profile = feed.querySelector("a");
+    var loading = feed.querySelector("[role=status]");
+    var frame;
+    var loadingTimer;
+
+    // O perfil informa sua altura ao carregar as fotos e ao mudar de largura.
+    function resizeProfile(event) {
+      if (event.origin !== profile.origin || event.source !== frame.contentWindow) return;
+      var message;
+      try {
+        message = JSON.parse(event.data);
+      } catch (error) {
+        return;
+      }
+      if (!message || message.type !== "MEASURE" || !message.details) return;
+      var height = message.details.height;
+      if (Number.isFinite(height) && height > 0 && height <= 1200) {
+        window.clearTimeout(loadingTimer);
+        loading.textContent = "";
+        frame.height = Math.ceil(height);
+        frame.inert = false;
+      }
+    }
+
+    instagram.hidden = false;
+    showPosts.addEventListener("click", function () {
+      var open = feed.hidden;
+      feed.hidden = !open;
+      showPosts.setAttribute("aria-expanded", String(open));
+      showPosts.querySelector("span").textContent = open ? "Ocultar publicações" : "Ver publicações";
+      if (!open) {
+        window.clearTimeout(loadingTimer);
+        window.removeEventListener("message", resizeProfile);
+        frame.remove();
+        loading.textContent = "";
+        return;
+      }
+
+      loading.textContent = "Carregando publicações…";
+      loadingTimer = window.setTimeout(function () {
+        loading.textContent = "As publicações ainda não carregaram. Você pode acessar o perfil pelo link abaixo.";
+      }, 8000);
+      frame = document.createElement("iframe");
+      frame.inert = true;
+      frame.title = "Publicações de @clinivetijui no Instagram";
+      frame.referrerPolicy = "no-referrer";
+      frame.src = new URL("embed/", profile.href).href;
+      window.addEventListener("message", resizeProfile);
+      feed.insertBefore(frame, profile);
+    });
+  }
+
   var copy = document.querySelector(".copy-address");
   if (copy) {
     var address = document.getElementById("clinic-address");

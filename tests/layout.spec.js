@@ -85,3 +85,57 @@ test("axe não encontra violações na página inicial", async ({ page }) => {
     expect(issues, `${width}px`).toEqual([]);
   }
 });
+
+test("o Instagram só carrega a pedido e acompanha a largura da página", async ({ page }) => {
+  const profile = "https://www.instagram.com/clinivetijui/";
+  const requests = [];
+  await page.route("https://www.instagram.com/**", (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({
+      contentType: "text/html",
+      body: `<script>
+        function measure() {
+          const details = { height: innerWidth < 400 ? 420 : 580 };
+          parent.postMessage(JSON.stringify({ type: "MEASURE", details }), "https://clinivet.test");
+        }
+        addEventListener("resize", measure);
+        measure();
+      </script>`,
+    });
+  });
+  await page.reload();
+  await page.locator("[data-cookie-reject]").click();
+  const toggle = page.locator('[aria-controls="instagram-feed"]');
+  const frame = page.locator("#instagram-feed iframe");
+  await toggle.scrollIntoViewIfNeeded();
+  await expect(frame).toHaveCount(0);
+  expect(requests).toEqual([]);
+
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(frame).toHaveAttribute("title", /@clinivetijui/);
+  await expect(frame).toHaveAttribute("height", "580");
+  await expect(frame).not.toHaveAttribute("inert");
+  expect(requests).toEqual([profile + "embed/"]);
+  await expect(page.locator("#instagram-feed a")).toHaveAttribute("href", profile);
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(frame).toHaveAttribute("height", "420");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await toggle.press("Space");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(frame).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+});
+
+test("o link direto continua disponível se o Instagram for bloqueado", async ({ page }) => {
+  await page.clock.install();
+  await page.route("https://www.instagram.com/**", (route) => route.abort("blockedbyclient"));
+  await page.getByRole("button", { name: "Ver publicações" }).click();
+  const feed = page.locator("#instagram-feed");
+  await page.clock.fastForward(8000);
+  await expect(feed.getByRole("status")).toContainText("acessar o perfil");
+  await expect(feed.locator("iframe")).toHaveAttribute("inert");
+  await expect(feed.getByRole("link")).toBeVisible();
+  await expect(feed.getByRole("link")).toHaveAttribute("href", "https://www.instagram.com/clinivetijui/");
+});

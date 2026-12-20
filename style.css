@@ -784,6 +784,77 @@ html {
   display: none;
 }
 
+/* Instagram e redes sociais */
+.instagram {
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+  border-bottom: 1px solid #dde5da;
+}
+
+.instagram-heading {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.instagram-heading > .icon {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  color: var(--green);
+  background: #eef6df;
+}
+
+.instagram-heading h2 {
+  font-size: clamp(1.625rem, 2.5vw, 2.125rem);
+}
+
+.instagram-heading p {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.instagram-heading .button {
+  margin-left: auto;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.instagram-heading [aria-expanded="true"] .icon {
+  transform: rotate(180deg);
+}
+
+#instagram-feed {
+  margin: 2rem auto 0;
+  max-width: 540px;
+  text-align: center;
+}
+
+#instagram-feed iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  margin-bottom: 0.75rem;
+}
+
+/* O perfil precisa ser renderizado para informar a altura, mesmo durante a espera. */
+#instagram-feed iframe[inert] {
+  opacity: 0;
+  height: 1px;
+  margin: 0;
+}
+
+@container page (max-width: 56rem) {
+  .instagram-heading {
+    flex-direction: column;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .instagram-heading .button {
+    margin-left: 0;
+  }
+}
+
 .social {
   justify-content: space-between;
   padding-block: 2rem;
