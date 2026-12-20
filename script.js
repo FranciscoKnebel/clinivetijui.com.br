@@ -19,6 +19,18 @@
     }
   });
 
+  var serviceForm = document.querySelector(".service-form");
+
+  function previewMessage() {
+    serviceForm.querySelector("output").value = serviceForm.elements.namedItem("text").value;
+  }
+
+  if (serviceForm) {
+    serviceForm.addEventListener("change", previewMessage);
+    window.addEventListener("pageshow", previewMessage);
+    previewMessage();
+  }
+
   var buttons = document.querySelectorAll("[data-map-embed]");
 
   Array.prototype.forEach.call(buttons, function (button) {
