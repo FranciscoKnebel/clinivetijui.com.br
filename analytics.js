@@ -127,12 +127,13 @@
   }
 
   if (settingsButton) {
+    settingsButton.hidden = false;
     settingsButton.addEventListener("click", function () {
       forgetChoice();
       revokeAnalytics();
       showBanner();
-      if (acceptButton) {
-        acceptButton.focus();
+      if (rejectButton) {
+        rejectButton.focus();
       }
     });
   }
