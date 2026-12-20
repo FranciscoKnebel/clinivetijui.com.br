@@ -228,7 +228,7 @@ button {
 .intro {
   position: relative;
   z-index: 1;
-  padding-block: clamp(3rem, 5vw, 5rem);
+  padding-block: clamp(2rem, 3vw, 3rem);
 }
 
 .eyebrow {
@@ -276,6 +276,11 @@ button {
 .intro-text {
   max-width: 27em;
   font-size: clamp(1rem, 1.32vw, 1.125rem);
+}
+
+.intro .contacts {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
 }
 
 .portrait {
@@ -689,11 +694,16 @@ html:has(.cookie-banner:not([hidden])) {
   }
 
   .intro {
-    padding-block: 2.75rem 2rem;
+    padding-block: 2rem 1rem;
     text-align: center;
   }
 
+  .intro .contacts {
+    margin-top: 0.5rem;
+  }
+
   .eyebrow,
+  .intro .contacts,
   .actions {
     justify-content: center;
   }
