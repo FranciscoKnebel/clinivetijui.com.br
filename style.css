@@ -384,15 +384,36 @@ button {
   text-align: center;
 }
 
+.service-form fieldset {
+  min-width: 0;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.service-form legend {
+  margin-inline: auto;
+}
+
 .service-list {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 2rem 0.5rem;
-  padding: 0;
-  margin: 2.75rem 0 0;
-  list-style: none;
+  gap: 1.5rem 0.5rem;
+  margin-top: 2rem;
   font-weight: 650;
   color: var(--forest);
+}
+
+.service-list label {
+  position: relative;
+  cursor: pointer;
+}
+
+.service-list input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
 .service-list .icon {
@@ -405,6 +426,61 @@ button {
   stroke-width: 2.4;
   border-radius: 50%;
   background: #eef6df;
+}
+
+.service-list label:hover .icon {
+  background: #dcecb9;
+}
+
+.service-list input:focus-visible + .icon {
+  outline: 3px solid #126eaf;
+  outline-offset: 4px;
+}
+
+.service-list input:checked + .icon {
+  background: var(--forest);
+  color: white;
+}
+
+.service-list input:checked ~ span::after {
+  content: "✓";
+  position: absolute;
+  top: 0;
+  left: calc(50% + 1rem);
+  width: 1.5rem;
+  border-radius: 50%;
+  background: var(--leaf);
+  line-height: 1.5rem;
+}
+
+.service-message {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 2.5rem auto 0;
+  max-width: 58rem;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--cream);
+  text-align: left;
+}
+
+.service-message output {
+  color: var(--forest);
+  font-weight: 600;
+}
+
+.service-message p {
+  font-size: 0.875rem;
+}
+
+.service-message output:not(:empty) + p {
+  margin-top: 0.375rem;
+}
+
+.service-message .button {
+  flex-shrink: 0;
 }
 
 /* Localização e contatos */
@@ -824,6 +900,22 @@ html:has(.cookie-banner:not([hidden])) {
 
   .service-list {
     grid-template-columns: repeat(2, 1fr);
+    font-size: 0.9375rem;
+  }
+
+  .service-list .icon {
+    margin-bottom: 0.5rem;
+    width: 4rem;
+    height: 4rem;
+    padding: 0.75rem;
+  }
+
+  .service-message {
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    text-align: center;
   }
 
   .information-inner,
