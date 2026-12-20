@@ -26,7 +26,7 @@ jobs:
       - name: Check links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --no-progress --root-dir ${{ github.workspace }} index.html politica.html 404.html
+          args: --offline --no-progress --root-dir ${{ github.workspace }} index.html privacidade/index.html politica.html 404.html
       - name: Install Chromium
         run: npx playwright install --only-shell chromium
       - name: Check layout and accessibility

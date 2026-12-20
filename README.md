@@ -36,7 +36,11 @@ for card in contatos/*.vcf; do
 done
 ```
 
-## Analytics
+## Privacidade e cookies
 
-O Google Analytics 4 é carregado apenas depois que o visitante aceita o aviso de cookies. O ID de medição da
-propriedade fica em [`analytics.js`](analytics.js).
+A política fica em [`/privacidade/`](privacidade/index.html). Mantenha o redirecionamento em
+[`politica.html`](politica.html) para os links antigos.
+
+[`consent.js`](consent.js) exibe o aviso e as preferências nas duas páginas. Só confirmar uma escolha altera
+o valor de `clinivet-cookie-consent` no armazenamento local. [`analytics.js`](analytics.js) escuta o evento
+`clinivet:consent` e carrega o Google Analytics 4 apenas após o aceite.

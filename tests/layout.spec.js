@@ -1,14 +1,9 @@
 const { test, expect } = require("@playwright/test");
-const { join } = require("node:path");
+const { serveSite } = require("./site");
 
+test.beforeEach(serveSite);
 test.beforeEach(async ({ page }) => {
-  // Sirva os arquivos locais sem abrir o mapa nem enviar dados aos serviços externos.
-  await page.route("**/*", (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin !== "https://clinivet.test") return route.abort();
-    return route.fulfill({ path: join(__dirname, "..", url.pathname) });
-  });
-  await page.goto("https://clinivet.test/index.html");
+  await page.goto("https://clinivet.test/");
   await page.evaluate(() => document.fonts.ready);
 });
 
@@ -69,12 +64,12 @@ test("o aviso de cookies não encobre o foco e devolve o foco às preferências"
 
   const settings = page.locator("[data-cookie-settings]");
   await settings.press("Enter");
-  await expect(page.locator("[data-cookie-reject]")).toBeFocused();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Recusar" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(settings).toBeFocused();
 });
 
-test("axe não encontra violações na página inicial", async ({ page }) => {
+async function checkAccessibility(page) {
   await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -83,6 +78,27 @@ test("axe não encontra violações na página inicial", async ({ page }) => {
       return violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)]);
     });
     expect(issues, `${width}px`).toEqual([]);
+  }
+}
+
+test("axe não encontra violações na página inicial", async ({ page }) => {
+  await checkAccessibility(page);
+});
+
+test("a política e o painel de cookies passam no axe e permitem ampliar o texto", async ({ page }) => {
+  await page.goto("https://clinivet.test/privacidade/");
+  await checkAccessibility(page);
+  await page.locator("main [data-cookie-settings]").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await checkAccessibility(page);
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  for (const width of [320, 390, 768, 896, 897, 1280]) {
+    await page.setViewportSize({ width, height: 568 });
+    const overflow = await page.getByRole("dialog").evaluate((dialog) => [
+      document.documentElement.scrollWidth - innerWidth,
+      dialog.scrollWidth - dialog.clientWidth,
+    ]);
+    expect(overflow, `${width}px, texto a 200%`).toEqual([0, 0]);
   }
 });
 

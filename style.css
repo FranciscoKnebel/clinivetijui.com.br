@@ -208,7 +208,7 @@ html {
   padding-block: 0.7rem;
 }
 
-.menu a:first-child,
+.menu a[aria-current="page"],
 .menu a:hover,
 .back:hover {
   text-decoration: underline;
@@ -881,13 +881,161 @@ html {
   font-size: clamp(2rem, 4vw, 3rem);
 }
 
-.document h2 {
-  margin-top: 2.5rem;
-  font-size: 1.5rem;
-}
-
 .document p {
   margin-block: 1rem;
+}
+
+.privacy-hero .hero-inner {
+  min-height: 0;
+}
+
+.privacy-hero .intro h1 {
+  max-width: none;
+  font-size: clamp(2.125rem, 4.25vw, 3.75rem);
+}
+
+.privacy-hero .intro-text {
+  max-width: 36em;
+}
+
+.privacy-hero .portrait {
+  max-width: 30rem;
+  margin-bottom: max(-10%, -2.875rem);
+  justify-self: end;
+}
+
+.privacy-content {
+  display: grid;
+  align-items: start;
+  gap: 2.5rem;
+  padding-block: clamp(3.5rem, 6vw, 5rem);
+}
+
+.privacy-content h2 {
+  font-size: clamp(1.625rem, 2.5vw, 2.125rem);
+  text-wrap: balance;
+}
+
+.privacy-service {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.privacy-service + .privacy-service {
+  padding-top: 1.75rem;
+  border-top: 1px solid #dde5da;
+}
+
+.privacy-service > .icon {
+  width: 3rem;
+  height: 3rem;
+  padding: 0.75rem;
+  background: #eef6df;
+  color: var(--green);
+  border-radius: 50%;
+  overflow: visible;
+}
+
+.privacy-service h3 {
+  font-size: 1.25rem;
+  margin-block: 0.25rem 0.625rem;
+}
+
+.privacy-service .button {
+  margin-top: 1rem;
+  padding: 0.625rem 1.25rem;
+  min-height: 3rem;
+}
+
+.privacy-rights {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background: var(--forest);
+  color: white;
+  border-radius: 1.25rem;
+}
+
+.privacy-rights h2 {
+  color: inherit;
+  margin-bottom: 1rem;
+}
+
+.privacy-rights ul {
+  padding: 0 0 1.5rem 1.25rem;
+  margin-block: 1.5rem;
+  border-bottom: 1px solid #ffffff40;
+}
+
+.privacy-rights li + li {
+  margin-top: 0.5rem;
+}
+
+.privacy-rights li::marker,
+.privacy-rights .text-link {
+  color: var(--leaf);
+}
+
+.privacy-rights .text-link:focus-visible {
+  outline-color: var(--leaf);
+}
+
+@container page (width > 56rem) {
+  .privacy-hero .hero-inner {
+    grid-template-columns: 58% 42%;
+  }
+
+  .privacy-content {
+    grid-template-columns: 1.6fr 1fr;
+    gap: clamp(2.5rem, 6vw, 5.5rem);
+  }
+}
+
+@container page (max-width: 60rem) {
+  .privacy-hero .intro .button {
+    padding-inline: 0.75rem;
+  }
+}
+
+@container page (max-width: 56rem) {
+  .privacy-content {
+    max-width: 42rem;
+  }
+
+  .privacy-hero .portrait {
+    max-width: 20rem;
+    margin-bottom: max(-9.4%, -1.9rem);
+  }
+}
+
+@container page (max-width: 35rem) {
+  .privacy-hero .actions {
+    display: grid;
+    justify-content: stretch;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .privacy-service {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .privacy-service > div {
+    display: contents;
+  }
+
+  .privacy-service h3 {
+    margin: 0;
+  }
+
+  .privacy-service p,
+  .privacy-service .button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 0;
+  }
 }
 
 /* Rodapé e aviso de cookies */
@@ -959,6 +1107,61 @@ html {
   font-size: 0.875rem;
   padding: 0.6rem 1.25rem;
   min-height: 2.75rem;
+}
+
+.cookie-preferences {
+  width: min(92%, 29rem);
+  max-width: none;
+  padding: clamp(1.25rem, 5vw, 2.25rem);
+  border: none;
+  border-radius: 1.25rem;
+  color: var(--text);
+  text-align: center;
+}
+
+.cookie-preferences::backdrop {
+  background: #0b2e23aa;
+}
+
+.cookie-preferences h2 {
+  font-size: 1.625rem;
+  text-wrap: balance;
+  margin-bottom: 1rem;
+}
+
+#cookie-choice {
+  background: #eef6df;
+  color: var(--forest);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  padding: 0.75rem;
+  margin-block: 1.25rem;
+  border-radius: 0.75rem;
+}
+
+.cookie-preferences .button {
+  flex: 1 1 7rem;
+  min-height: 3rem;
+  padding-inline: 1rem;
+}
+
+.cookie-cancel {
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  color: var(--green);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+html:has(.cookie-preferences[open]) {
+  overflow: hidden;
+}
+
+/* Preserve o espaço do aviso para não encobrir o foco ao fechar o painel. */
+body:has(.cookie-preferences[open]) .cookie-banner {
+  visibility: hidden;
 }
 
 @media (min-height: 30rem) {

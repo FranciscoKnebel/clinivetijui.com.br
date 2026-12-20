@@ -5,7 +5,7 @@
   "scripts": {
     "start": "serve . --listen 3000",
     "test": "playwright test",
-    "lint:html": "html-validate index.html politica.html 404.html"
+    "lint:html": "html-validate index.html privacidade/index.html politica.html 404.html"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

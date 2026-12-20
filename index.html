@@ -127,7 +127,7 @@
     </symbol>
   </svg>
   <aside class="cookie-banner" data-cookie-banner aria-label="Preferências de cookies" hidden>
-    <p>Só usamos cookies do Google Analytics com sua permissão. <a href="politica.html#cookies">Saiba mais</a></p>
+    <p>Só usamos cookies do Google Analytics com sua permissão. <a href="/privacidade/#cookies">Saiba mais</a></p>
     <div class="cookie-actions">
       <button class="button button--outline" type="button" data-cookie-reject>Recusar</button>
       <button class="button" type="button" data-cookie-accept>Aceitar</button>
@@ -150,7 +150,7 @@
         </svg>
       </button>
       <nav id="menu" class="menu" aria-label="Principal">
-        <a href="#inicio">Início</a>
+        <a href="#inicio" aria-current="page">Início</a>
         <a href="#atendimento">Atendimento</a>
         <a href="#servicos">Serviços</a>
         <a href="#localizacao">Localização</a>
@@ -472,9 +472,9 @@
     <div class="wrap footer-inner">
       <p>© 2026 Clinivet. Todos os direitos reservados.</p>
       <div class="footer-links">
-        <a href="politica.html">Política de Privacidade</a>
+        <a href="/privacidade/">Política de Privacidade</a>
         <a href="formulario.pdf" target="_blank" rel="noopener noreferrer">Formulário de Cessão (PDF)</a>
-        <button type="button" data-cookie-settings hidden>Preferências de cookies</button>
+        <button type="button" data-cookie-settings aria-haspopup="dialog" hidden>Preferências de cookies</button>
         <a href="https://knebel.inf.br" target="_blank" rel="noopener noreferrer">Contato técnico</a>
       </div>
     </div>
@@ -482,6 +482,7 @@
 
   <script src="script.js" defer></script>
   <script src="analytics.js" defer></script>
+  <script src="consent.js" defer></script>
 
 </body>
 
