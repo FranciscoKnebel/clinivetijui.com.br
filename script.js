@@ -49,4 +49,27 @@
       iframe.focus();
     });
   });
+
+  var copy = document.querySelector(".copy-address");
+  if (copy) {
+    var address = document.getElementById("clinic-address");
+    var status = copy.querySelector("[role=status]");
+    var clearStatus;
+
+    copy.hidden = false;
+    copy.querySelector("button").addEventListener("click", async function () {
+      window.clearTimeout(clearStatus);
+      try {
+        await navigator.clipboard.writeText(address.innerText.replace(/\n/g, ", "));
+        status.textContent = "Copiado!";
+        clearStatus = window.setTimeout(function () {
+          status.textContent = "";
+        }, 3500);
+      } catch (error) {
+        // O navegador pode bloquear a área de transferência.
+        window.getSelection().selectAllChildren(address);
+        status.textContent = "Endereço selecionado. Use a opção Copiar do seu dispositivo.";
+      }
+    });
+  }
 })();
