@@ -17,6 +17,17 @@ npm run lint:html  # valida o HTML das páginas
 
 O workflow `Validate` roda a validação de HTML e a checagem de links internos em cada pull request.
 
+## Contatos
+
+Cada QR Code contém o mesmo vCard oferecido para download. Ao alterar os dados de contato,
+atualize o HTML e os arquivos em `contatos/`. Gere as imagens novamente na raiz do projeto.
+
+```bash
+for card in contatos/*.vcf; do
+  npx --yes qrcode@1.5.4 -s 6 -o "${card%.vcf}.png" < "$card"
+done
+```
+
 ## Analytics
 
 O Google Analytics 4 é carregado apenas depois que o visitante aceita o aviso de cookies. O ID de medição da
