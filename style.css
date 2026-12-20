@@ -25,6 +25,8 @@
 }
 
 body {
+  /* As colunas também se reorganizam quando só o tamanho do texto aumenta. */
+  container: page / inline-size;
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -32,6 +34,7 @@ body {
   padding-bottom: var(--banner-space, 0);
   font: 500 1rem/1.6 "Montserrat", sans-serif;
   color: var(--text);
+  overflow-wrap: anywhere;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -75,6 +78,10 @@ button {
 :focus-visible {
   outline: 3px solid #126eaf;
   outline-offset: 4px;
+}
+
+html {
+  scroll-padding-block: 0.5rem calc(var(--banner-space, 0px) + 0.5rem);
 }
 
 .wrap {
@@ -165,12 +172,20 @@ button {
 }
 
 .header-inner {
+  flex-wrap: wrap;
   min-height: 6rem;
   padding-block: 0.875rem;
 }
 
+.header-inner > a:first-child {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
 .logo {
   display: block;
+  max-width: 100%;
   width: clamp(9rem, 13vw, 11.25rem);
   height: auto;
 }
@@ -180,6 +195,7 @@ button {
 }
 
 .menu {
+  flex-wrap: wrap;
   gap: clamp(1rem, 3vw, 3rem);
 }
 
@@ -226,6 +242,7 @@ button {
 }
 
 .intro {
+  container-type: inline-size;
   position: relative;
   z-index: 1;
   padding-block: clamp(2rem, 3vw, 3rem);
@@ -260,7 +277,7 @@ button {
   display: inline-block;
   position: relative;
   color: #498333;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .intro h1 span::after {
@@ -278,9 +295,42 @@ button {
   font-size: clamp(1rem, 1.32vw, 1.125rem);
 }
 
-.intro .contacts {
-  margin-top: 1rem;
-  font-size: 0.9375rem;
+.intro-links {
+  display: grid;
+  grid-template-columns: auto auto;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0.75rem 1rem;
+  margin-top: 2rem;
+}
+
+/* As duas fileiras compartilham as larguras definidas pelos botões. */
+.intro-links .actions,
+.intro-links .contacts {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: subgrid;
+  gap: inherit;
+  margin: 0;
+}
+
+.intro-links .contacts a {
+  justify-content: center;
+  border-radius: 2rem;
+}
+
+@container (max-width: 21rem) {
+  .action-prefix {
+    display: none;
+  }
+}
+
+@container (max-width: 17rem) {
+  .intro-links {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
 }
 
 .portrait {
@@ -365,13 +415,16 @@ button {
 }
 
 .hotline {
+  display: inline-flex;
+  align-items: flex-start;
+  min-height: 2.75rem;
   font-weight: 650;
   font-size: 1.15em;
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 .hotline:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .save-contacts {
@@ -430,6 +483,7 @@ button {
 
 .contact-cards > div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-around;
   align-items: center;
   gap: 1rem;
@@ -466,13 +520,13 @@ button {
   border-radius: 0.75rem;
 }
 
-@media (max-width: 68rem) {
+@container page (max-width: 68rem) {
   .contact-cards img {
     width: 9.125rem;
   }
 }
 
-@media (max-width: 35rem) {
+@container page (max-width: 35rem) {
   .save-contacts > p,
   .contact-cards img {
     display: none;
@@ -516,9 +570,12 @@ button {
 
 .service-list input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
+  cursor: pointer;
 }
 
 .service-list .icon {
@@ -549,6 +606,7 @@ button {
 
 .service-list input:checked ~ span::after {
   content: "✓";
+  content: "✓" / "";
   position: absolute;
   top: 0;
   left: calc(50% + 1rem);
@@ -586,6 +644,7 @@ button {
 
 .service-message .button {
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 /* Localização e contatos */
@@ -638,7 +697,7 @@ button {
   font-size: 0.875rem;
 }
 
-@media (max-width: 72rem) {
+@container page (max-width: 72rem) {
   .routes .button:first-child {
     flex-basis: 100%;
   }
@@ -675,7 +734,8 @@ button {
   text-decoration: none;
 }
 
-.contacts a:hover {
+.contacts a:hover,
+.contacts a:focus-visible {
   text-decoration: underline;
 }
 
@@ -729,6 +789,10 @@ button {
   padding-block: 2rem;
 }
 
+.social .contacts {
+  justify-content: center;
+}
+
 .social p {
   color: var(--forest);
   font-size: 1.25rem;
@@ -763,13 +827,14 @@ button {
 .footer-inner,
 .footer-links {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   flex-wrap: wrap;
   gap: 0 1.5rem;
 }
 
 .footer-inner {
+  justify-content: space-between;
   padding-block: 1.75rem;
   font-size: 0.8125rem;
 }
@@ -780,16 +845,28 @@ button {
   text-underline-offset: 0.2em;
 }
 
+@container page (max-width: 72rem) {
+  .footer-inner {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .footer-inner p {
+    width: 100%;
+    margin-bottom: 0.75rem;
+  }
+}
+
 .cookie-banner,
 .cookie-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
 }
 
 .cookie-banner {
-  position: fixed;
   z-index: 3;
   bottom: 0;
   width: 100%;
@@ -813,12 +890,19 @@ button {
   min-height: 2.75rem;
 }
 
-html:has(.cookie-banner:not([hidden])) {
-  --banner-space: 6rem;
-  scroll-padding-bottom: var(--banner-space);
+@media (min-height: 30rem) {
+  .cookie-banner {
+    position: fixed;
+    max-height: 45vh;
+    overflow: auto;
+  }
+
+  html:has(.cookie-banner:not([hidden])) {
+    --banner-space: var(--banner-height, 9rem);
+  }
 }
 
-@media (max-width: 68rem) {
+@container page (max-width: 68rem) {
   .wrap {
     width: 92%;
   }
@@ -833,11 +917,17 @@ html:has(.cookie-banner:not([hidden])) {
   }
 }
 
-@media (max-width: 56rem) {
+@container page (max-width: 56rem) {
   .header-inner {
     min-height: 4.75rem;
     padding-block: 0.75rem;
-    flex-wrap: wrap;
+  }
+
+  .header-inner > a:first-child {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: max-content;
+    margin-right: 0.5rem;
   }
 
   .menu-toggle {
@@ -864,7 +954,6 @@ html:has(.cookie-banner:not([hidden])) {
   .menu {
     order: 3;
     width: 100%;
-    flex-wrap: wrap;
     gap: 0 1rem;
     padding-top: 0.75rem;
   }
@@ -874,14 +963,14 @@ html:has(.cookie-banner:not([hidden])) {
   }
 
   .intro h1 {
-    font-size: 5.15vw;
+    font-size: max(2.25rem, 5.15vw);
   }
 
   .hero-inner {
     min-height: 0;
   }
 
-  .intro .actions {
+  .intro-links {
     gap: 0.625rem;
   }
 
@@ -892,14 +981,12 @@ html:has(.cookie-banner:not([hidden])) {
     min-height: 3rem;
   }
 
-  .information-inner > div {
+  .information-inner > div,
+  .information-inner > div:last-child {
+    justify-content: flex-start;
     flex-direction: column;
     align-items: center;
     text-align: center;
-  }
-
-  .information-inner > div:last-child {
-    justify-content: flex-start;
   }
 
   .service-list {
@@ -911,7 +998,7 @@ html:has(.cookie-banner:not([hidden])) {
   }
 }
 
-@media (max-width: 47.5rem) {
+@container page (max-width: 47.5rem) {
   .hero-inner,
   .information-inner,
   .location-inner {
@@ -923,19 +1010,19 @@ html:has(.cookie-banner:not([hidden])) {
     text-align: center;
   }
 
-  .intro .contacts {
-    margin-top: 0.5rem;
+  .intro-links {
+    margin-inline: auto;
+    row-gap: 0.5rem;
   }
 
   .eyebrow,
-  .intro .contacts,
   .actions {
     justify-content: center;
   }
 
   .intro h1 {
     margin: 1rem auto 1.5rem;
-    font-size: clamp(2.125rem, 9.7vw, 3.5rem);
+    font-size: min(19vw, clamp(2.125rem, 9.7vw, 3.5rem));
   }
 
   .intro-text {
@@ -978,16 +1065,19 @@ html:has(.cookie-banner:not([hidden])) {
     height: 1.625rem;
   }
 
-  .social,
-  .footer-inner,
-  .footer-links {
-    justify-content: center;
+  .social {
+    flex-direction: column;
     text-align: center;
   }
 
-  .footer-inner p {
-    width: 100%;
-    margin-bottom: 0.75rem;
+  .footer-links {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 1rem;
+  }
+
+  .footer-links > :only-child {
+    grid-column: 1 / -1;
   }
 
   .location-inner {
@@ -1000,18 +1090,17 @@ html:has(.cookie-banner:not([hidden])) {
   }
 
   .cookie-banner {
-    flex-direction: column;
     gap: 0.625rem;
     text-align: center;
     font-size: 0.8125rem;
   }
 
-  html:has(.cookie-banner:not([hidden])) {
-    --banner-space: 9rem;
+  .cookie-banner p {
+    width: 100%;
   }
 }
 
-@media (max-width: 35rem) {
+@container page (max-width: 35rem) {
   .logo {
     width: clamp(6.25rem, 31vw, 8.5rem);
   }
@@ -1043,7 +1132,7 @@ html:has(.cookie-banner:not([hidden])) {
     font-size: 0.9375rem;
   }
 
-  .intro .actions {
+  .intro-links {
     margin-top: 1.5rem;
   }
 
@@ -1082,13 +1171,56 @@ html:has(.cookie-banner:not([hidden])) {
   }
 }
 
-@media (max-width: 22.4rem) {
+@container page (max-width: 24rem) {
+  .footer-links {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container page (max-width: 22.4rem) {
   .emergency {
     padding-inline: 0.5rem;
     font-size: 0.75rem;
   }
+}
 
-  .action-prefix {
-    display: none;
+@container page (max-width: 19.5rem) {
+  .emergency {
+    order: 4;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .service-list {
+    grid-template-columns: 1fr;
+  }
+
+  .information-inner > div,
+  .information-inner > div:last-child {
+    flex-direction: column;
+  }
+}
+
+/* Mantenha o conteúdo em uma coluna em celulares sem consultas de contêiner. */
+@supports not (container-type: inline-size) {
+  @media (max-width: 56rem) {
+    .hero-inner,
+    .information-inner,
+    .location-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .service-list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .service-message,
+    .header-inner {
+      flex-direction: column;
+    }
+
+    .information-inner > div {
+      padding-block: 1rem;
+    }
   }
 }

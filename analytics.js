@@ -9,6 +9,7 @@
   var acceptButton = document.querySelector("[data-cookie-accept]");
   var rejectButton = document.querySelector("[data-cookie-reject]");
   var settingsButton = document.querySelector("[data-cookie-settings]");
+  var returnToSettings = false;
 
   function readChoice() {
     try {
@@ -90,7 +91,12 @@
     if (!banner) {
       return;
     }
+    var restoreFocus = returnToSettings && banner.contains(document.activeElement);
     banner.hidden = true;
+    returnToSettings = false;
+    if (restoreFocus) {
+      settingsButton.focus();
+    }
   }
 
   function decide(choice) {
@@ -106,6 +112,28 @@
   if (!banner) {
     return;
   }
+
+  // Reserve a altura real do aviso ao navegar com o teclado ou ampliar o texto.
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      document.documentElement.style.setProperty("--banner-height", banner.offsetHeight + "px");
+    }).observe(banner);
+  }
+
+  // Alguns navegadores não rolam a página se o controle já estiver parcialmente visível.
+  document.addEventListener("focusin", function (event) {
+    var control = event.target;
+    if (banner.contains(control) || !control.matches(":focus-visible")) {
+      return;
+    }
+    var rootStyle = getComputedStyle(document.documentElement);
+    var top = parseFloat(rootStyle.scrollPaddingTop);
+    var bottom = window.innerHeight - parseFloat(rootStyle.scrollPaddingBottom);
+    var rect = control.getBoundingClientRect();
+    if (rect.height <= bottom - top && (rect.bottom > bottom || rect.top < top)) {
+      control.scrollIntoView({ block: "center" });
+    }
+  });
 
   var choice = readChoice();
   if (choice === "granted") {
@@ -129,6 +157,7 @@
   if (settingsButton) {
     settingsButton.hidden = false;
     settingsButton.addEventListener("click", function () {
+      returnToSettings = true;
       forgetChoice();
       revokeAnalytics();
       showBanner();
