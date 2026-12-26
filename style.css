@@ -1,6 +1,5 @@
 @font-face {
   font-family: "Montserrat";
-  font-style: normal;
   font-weight: 400 700;
   font-display: swap;
   src: url("fonts/montserrat-latin.woff2") format("woff2");
@@ -75,7 +74,8 @@ button {
   cursor: pointer;
 }
 
-:focus-visible {
+:focus-visible,
+.service-list input:focus-visible + .icon {
   outline: 3px solid #126eaf;
   outline-offset: 4px;
 }
@@ -167,12 +167,12 @@ html {
 .header-inner,
 .menu {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 }
 
 .header-inner {
-  flex-wrap: wrap;
   min-height: 6rem;
   padding-block: 0.875rem;
 }
@@ -195,7 +195,6 @@ html {
 }
 
 .menu {
-  flex-wrap: wrap;
   gap: clamp(1rem, 3vw, 3rem);
 }
 
@@ -365,6 +364,7 @@ html {
 }
 
 .information :focus-visible,
+.privacy-rights .text-link:focus-visible,
 .footer :focus-visible {
   outline-color: var(--leaf);
 }
@@ -594,11 +594,6 @@ html {
   background: #dcecb9;
 }
 
-.service-list input:focus-visible + .icon {
-  outline: 3px solid #126eaf;
-  outline-offset: 4px;
-}
-
 .service-list input:checked + .icon {
   background: var(--forest);
   color: white;
@@ -642,6 +637,7 @@ html {
   margin-top: 0.375rem;
 }
 
+.instagram-heading .button,
 .service-message .button {
   flex-shrink: 0;
   max-width: 100%;
@@ -815,8 +811,6 @@ html {
 
 .instagram-heading .button {
   margin-left: auto;
-  flex-shrink: 0;
-  max-width: 100%;
 }
 
 .instagram-heading [aria-expanded="true"] .icon {
@@ -975,10 +969,6 @@ html {
   color: var(--leaf);
 }
 
-.privacy-rights .text-link:focus-visible {
-  outline-color: var(--leaf);
-}
-
 @container page (width > 56rem) {
   .privacy-hero .hero-inner {
     grid-template-columns: 58% 42%;
@@ -1058,7 +1048,7 @@ html {
   font-size: 0.8125rem;
 }
 
-.footer-links > * {
+.footer-inner :is(a, button) {
   padding-block: 0.75rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -1318,7 +1308,6 @@ body:has(.cookie-preferences[open]) .cookie-banner {
   .information-inner > div:last-child {
     flex-direction: row;
     text-align: left;
-    justify-content: flex-start;
     align-items: flex-start;
     gap: 1rem;
     padding: 1.5rem 0;
@@ -1348,10 +1337,6 @@ body:has(.cookie-preferences[open]) .cookie-banner {
     display: grid;
     grid-template-columns: auto auto;
     column-gap: 1rem;
-  }
-
-  .footer-links > :only-child {
-    grid-column: 1 / -1;
   }
 
   .location-inner {
