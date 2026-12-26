@@ -13,7 +13,8 @@
   });
 
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+    if (event.key === "Escape" && (toggle.contains(event.target) || menu.contains(event.target)) &&
+        toggle.getAttribute("aria-expanded") === "true") {
       toggle.setAttribute("aria-expanded", "false");
       toggle.focus();
     }
@@ -36,6 +37,8 @@
   Array.prototype.forEach.call(buttons, function (button) {
     button.hidden = false;
     button.addEventListener("click", function () {
+      var previous = button.parentElement.querySelector("iframe");
+      if (previous) previous.remove();
       var iframe = document.createElement("iframe");
       iframe.src = button.getAttribute("data-map-embed");
       iframe.width = "600";
@@ -45,8 +48,9 @@
       iframe.allowFullscreen = true;
       iframe.title = "Localização da Clinivet no Google Maps";
       iframe.className = "map-embed__frame";
-      button.replaceWith(iframe);
-      iframe.focus();
+      button.className = "map-retry";
+      button.textContent = "Recarregar mapa";
+      button.after(iframe);
     });
   });
 

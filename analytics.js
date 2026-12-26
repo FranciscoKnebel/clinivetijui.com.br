@@ -3,6 +3,7 @@
 
   // ID de medição do GA4 (Google Analytics > Administrador > Fluxos de dados).
   var GA_MEASUREMENT_ID = "G-VC1H3NBJ1R";
+  var configured = false;
 
   function hasValidId() {
     return /^G-[A-Z0-9]{6,}$/.test(GA_MEASUREMENT_ID) && GA_MEASUREMENT_ID !== "G-XXXXXXXXXX";
@@ -15,17 +16,26 @@
     }
 
     window["ga-disable-" + GA_MEASUREMENT_ID] = false;
-    if (document.querySelector("script[data-ga4]")) {
+    if (configured) {
       window.gtag("consent", "update", { analytics_storage: "granted" });
-      return;
+    } else {
+      configureAnalytics();
     }
 
+    // Uma nova tentativa reutiliza a fila criada no primeiro aceite.
+    if (document.querySelector("script[data-ga4]")) return;
     var script = document.createElement("script");
     script.async = true;
     script.dataset.ga4 = "true";
     script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_MEASUREMENT_ID);
+    script.addEventListener("error", function () {
+      script.remove();
+    });
     document.head.appendChild(script);
+  }
 
+  function configureAnalytics() {
+    configured = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () {
       window.dataLayer.push(arguments);

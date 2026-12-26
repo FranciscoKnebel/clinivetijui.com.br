@@ -6,29 +6,46 @@
   if (!banner) return;
 
   var choice;
+  var unsaved = false;
   var dialog = document.createElement("dialog");
   dialog.className = "cookie-preferences";
   dialog.setAttribute("aria-labelledby", "cookie-title");
   dialog.setAttribute("aria-describedby", "cookie-description cookie-choice");
   dialog.innerHTML = `
-    <h2 id="cookie-title">Preferências de cookies</h2>
+    <h2 id="cookie-title" tabindex="-1">Preferências de cookies</h2>
     <p id="cookie-description">Você permite o uso de cookies do Google Analytics para medir a audiência do site?</p>
     <p id="cookie-choice" aria-live="polite"></p>
     <form method="dialog">
       <div class="cookie-actions">
-        <button class="button button--outline" type="submit" value="denied">Recusar</button>
+        <button class="button button--outline" type="submit" value="denied" autofocus>Recusar</button>
         <button class="button" type="submit" value="granted">Aceitar</button>
       </div>
       <button class="cookie-cancel" type="submit" value="cancel">Fechar sem alterar</button>
     </form>`;
   if (typeof dialog.showModal === "function") document.body.appendChild(dialog);
 
-  function readChoice() {
+  function readStorage(area) {
     try {
-      return window.localStorage.getItem(storageKey);
+      return window[area].getItem(storageKey);
     } catch (error) {
-      return choice;
+      return null;
     }
+  }
+
+  function writeStorage(area, value) {
+    try {
+      if (value === null) window[area].removeItem(storageKey);
+      else window[area].setItem(storageKey, value);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function restoreChoice() {
+    unsaved = false;
+    var deniedInTab = readStorage("sessionStorage") === "denied";
+    applyChoice(deniedInTab ? "denied" : readStorage("localStorage"));
   }
 
   function applyChoice(value) {
@@ -38,20 +55,41 @@
     var status = "Você ainda não definiu uma preferência.";
     if (choice === "granted") status = "Você aceitou os cookies de análise.";
     if (choice === "denied") status = "Você recusou os cookies de análise.";
+    if (unsaved) status += " Não foi possível salvar a preferência. Confira sua escolha ao abrir outra página.";
     dialog.querySelector("#cookie-choice").textContent = status;
+    dialog.querySelector(".cookie-cancel").textContent = unsaved ? "Fechar" : "Fechar sem alterar";
 
     if (previous !== choice) {
       document.dispatchEvent(new CustomEvent("clinivet:consent", { detail: choice }));
     }
   }
 
+  function openPreferences() {
+    if (typeof dialog.showModal !== "function") {
+      banner.hidden = false;
+      banner.querySelector("[data-cookie-reject]").focus();
+      return;
+    }
+    if (!dialog.open) dialog.showModal();
+    if (dialog.scrollHeight > dialog.clientHeight) {
+      dialog.querySelector("h2").focus({ preventScroll: true });
+      dialog.scrollTop = 0;
+    }
+  }
+
   function decide(value) {
-    try {
-      window.localStorage.setItem(storageKey, value);
-    } catch (error) {
-      // Sem armazenamento local, mantenha a escolha durante esta visita.
+    unsaved = !writeStorage("localStorage", value);
+    if (!unsaved) {
+      writeStorage("sessionStorage", null);
+    } else if (value === "denied" && !writeStorage("localStorage", null)) {
+      // Se o aceite antigo nem puder ser apagado, priorize a recusa nesta aba.
+      writeStorage("sessionStorage", "denied");
     }
     applyChoice(value);
+    if (unsaved) {
+      if (typeof dialog.showModal === "function") openPreferences();
+      else window.alert(dialog.querySelector("#cookie-choice").textContent);
+    }
   }
 
   banner.querySelector("[data-cookie-accept]").addEventListener("click", function () {
@@ -65,37 +103,35 @@
     button.hidden = false;
     button.addEventListener("click", function () {
       button.focus({ preventScroll: true });
-      if (typeof dialog.showModal !== "function") {
-        banner.hidden = false;
-        banner.querySelector("[data-cookie-reject]").focus();
-        return;
-      }
-      dialog.showModal();
+      openPreferences();
     });
   });
 
   dialog.addEventListener("submit", function (event) {
     var value = event.submitter && event.submitter.value;
-    if (value === "granted" || value === "denied") decide(value);
+    if (value === "granted" || value === "denied") {
+      decide(value);
+      if (unsaved) event.preventDefault();
+    }
   });
-  applyChoice(readChoice());
+  restoreChoice();
   window.addEventListener("storage", function (event) {
-    if (event.key === storageKey || event.key === null) applyChoice(readChoice());
+    if (event.key === storageKey || event.key === null) restoreChoice();
   });
   window.addEventListener("pageshow", function (event) {
-    if (event.persisted) applyChoice(readChoice());
+    if (event.persisted && !(unsaved && choice === "denied")) restoreChoice();
   });
 
   // Reserve a altura real do aviso ao navegar com o teclado ou ampliar o texto.
   if (window.ResizeObserver) {
     new ResizeObserver(function () {
       document.documentElement.style.setProperty("--banner-height", banner.offsetHeight + "px");
+      if (!banner.hidden) keepFocusVisible(document.activeElement);
     }).observe(banner);
   }
 
   // Alguns navegadores não rolam a página se o controle já estiver parcialmente visível.
-  document.addEventListener("focusin", function (event) {
-    var control = event.target;
+  function keepFocusVisible(control) {
     if (dialog.open || banner.contains(control) || !control.matches(":focus-visible")) {
       return;
     }
@@ -106,5 +142,8 @@
     if (rect.height <= bottom - top && (rect.bottom > bottom || rect.top < top)) {
       control.scrollIntoView({ block: "center" });
     }
+  }
+  document.addEventListener("focusin", function (event) {
+    keepFocusVisible(event.target);
   });
 })();
