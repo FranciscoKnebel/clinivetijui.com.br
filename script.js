@@ -31,9 +31,7 @@
     previewMessage();
   }
 
-  var buttons = document.querySelectorAll("[data-map-embed]");
-
-  Array.prototype.forEach.call(buttons, function (button) {
+  document.querySelectorAll("[data-map-embed]").forEach(function (button) {
     button.hidden = false;
     button.addEventListener("click", function () {
       var iframe = document.createElement("iframe");
