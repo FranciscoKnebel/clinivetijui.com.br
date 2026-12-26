@@ -780,8 +780,22 @@ html {
   font-size: 0.8125rem;
 }
 
+.map-retry {
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .map:has(button[hidden]) {
   display: none;
+}
+
+.location-inner:has(.map button[hidden]) {
+  grid-template-columns: 1fr;
+  max-width: 32rem;
 }
 
 /* Instagram e redes sociais */
@@ -1164,7 +1178,15 @@ body:has(.cookie-preferences[open]) .cookie-banner {
   visibility: hidden;
 }
 
-@media (min-height: 30rem) {
+@media print {
+  .cookie-banner,
+  .cookie-preferences,
+  [data-cookie-settings] {
+    display: none;
+  }
+}
+
+@media screen and (min-height: 30rem) {
   .cookie-banner {
     position: fixed;
     max-height: 45vh;
@@ -1475,7 +1497,7 @@ body:has(.cookie-preferences[open]) .cookie-banner {
   }
 }
 
-/* Mantenha o conteúdo em uma coluna em celulares sem consultas de contêiner. */
+/* Adapte as seções em telas pequenas sem consultas de contêiner. */
 @supports not (container-type: inline-size) {
   @media (max-width: 56rem) {
     .hero-inner,
@@ -1489,8 +1511,13 @@ body:has(.cookie-preferences[open]) .cookie-banner {
     }
 
     .service-message,
+    .instagram-heading,
     .header-inner {
       flex-direction: column;
+    }
+
+    .instagram-heading .button {
+      margin-left: 0;
     }
 
     .information-inner > div {

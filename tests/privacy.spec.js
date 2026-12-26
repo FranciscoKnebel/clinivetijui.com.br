@@ -3,6 +3,8 @@ const { serveSite } = require("./site");
 
 const home = "https://clinivet.test/";
 const privacy = home + "privacidade/";
+const tagURL = "https://www.googletagmanager.com/gtag/js?id=G-VC1H3NBJ1R";
+const commands = (page) => page.evaluate(() => window.dataLayer.map((args) => Array.from(args)));
 const preference = (page) => page.evaluate(() => localStorage.getItem("clinivet-cookie-consent"));
 const disabled = (page) => page.evaluate(() => window["ga-disable-G-VC1H3NBJ1R"]);
 
@@ -27,8 +29,8 @@ test("o rodapé, o aviso e os links antigos abrem a nova política", async ({ pa
   await expect(page.locator('main a[href="/politica.pdf"]')).toBeVisible();
   await expect(page.locator('main a[href="/formulario.pdf"]')).toBeVisible();
 
-  await page.goto(home + "politica.html#cookies");
-  await expect(page).toHaveURL(privacy + "#cookies");
+  await page.goto(home + "politica.html?origem=site#cookies");
+  await expect(page).toHaveURL(privacy + "?origem=site#cookies");
   await expect(page.locator("#cookies-title")).toBeInViewport();
 });
 
@@ -53,7 +55,7 @@ test("é possível consultar e fechar as preferências mesmo antes da primeira e
 test("só confirmar uma nova escolha altera a medição nas duas páginas e nas demais abas", async ({ page, context }) => {
   const requests = [];
   await context.route("https://www.googletagmanager.com/**", (route) => {
-    requests.push(route.request().url());
+    requests.push([route.request().frame().url(), route.request().url()]);
     return route.fulfill({ contentType: "application/javascript", body: "" });
   });
   await page.goto(home);
@@ -68,7 +70,15 @@ test("só confirmar uma nova escolha altera a medição nas duas páginas e nas 
   expect(requests).toEqual([]);
   await dialog.getByRole("button", { name: "Aceitar" }).click();
   await expect.poll(() => disabled(page)).toBe(false);
-  await expect.poll(() => requests.length).toBe(2);
+  await expect.poll(() => requests.slice().sort()).toEqual([[home, tagURL], [privacy, tagURL]]);
+  for (const tab of [page, policy]) {
+    expect(await commands(tab)).toEqual([
+      ["consent", "default", expect.objectContaining({ analytics_storage: "denied" })],
+      ["consent", "update", { analytics_storage: "granted" }],
+      ["js", expect.any(Date)],
+      ["config", "G-VC1H3NBJ1R"],
+    ]);
+  }
 
   await page.locator("footer [data-cookie-settings]").click();
   await expect(page.getByRole("dialog")).toContainText("Você aceitou");
@@ -76,33 +86,157 @@ test("só confirmar uma nova escolha altera a medição nas duas páginas e nas 
   await expect(page.getByRole("dialog")).toBeHidden();
   expect(await preference(page)).toBe("granted");
   expect(await disabled(page)).toBe(false);
+  await page.reload();
+  await expect.poll(() => requests.length).toBe(3);
+  expect(requests[2]).toEqual([home, tagURL]);
+  expect(await disabled(page)).toBe(false);
   await settings.click();
   await dialog.getByRole("button", { name: "Recusar" }).click();
   await expect.poll(() => disabled(page)).toBe(true);
   expect(await disabled(policy)).toBe(true);
+  for (const tab of [page, policy]) {
+    expect((await commands(tab)).at(-1)).toEqual(["consent", "update", { analytics_storage: "denied" }]);
+  }
   await page.reload();
   await expect(page.locator("[data-cookie-banner]")).toBeHidden();
   expect(await preference(page)).toBe("denied");
-  expect(requests).toHaveLength(2);
+  expect(requests).toHaveLength(3);
 });
 
-test("as preferências funcionam com o script de medição ou o armazenamento bloqueado", async ({ page }) => {
-  await page.route("**/analytics.js", (route) => route.abort("blockedbyclient"));
-  await page.addInitScript(() => {
+async function blockStorageWrites(page) {
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("Sem espaço", "QuotaExceededError"); };
+  });
+}
+
+test("recusar após um aceite não restaura a permissão se a gravação falhar", async ({ page, context }) => {
+  await page.goto(home);
+  await page.locator("[data-cookie-accept]").click();
+  expect(await preference(page)).toBe("granted");
+  const policy = await context.newPage();
+  await policy.goto(privacy);
+  expect(await disabled(policy)).toBe(false);
+  await blockStorageWrites(page);
+  await page.locator("[data-cookie-settings]").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Recusar" }).click();
+  await expect(dialog).toContainText("Não foi possível salvar");
+  expect(await disabled(page)).toBe(true);
+  await expect.poll(() => disabled(policy)).toBe(true);
+  expect(await preference(page)).toBeNull();
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  expect(await disabled(page)).toBe(true);
+  await page.reload();
+  expect(await disabled(page)).toBe(true);
+  await expect(page.locator("[data-cookie-banner]")).toBeVisible();
+});
+
+test("um aceite que não pôde ser salvo vale apenas para a página atual", async ({ page }) => {
+  await page.goto(home);
+  await page.locator("[data-cookie-reject]").click();
+  await blockStorageWrites(page);
+  await page.locator("[data-cookie-settings]").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Aceitar" }).click();
+  await expect(dialog).toContainText("Não foi possível salvar");
+  expect(await disabled(page)).toBe(false);
+  expect(await preference(page)).toBe("denied");
+  await page.reload();
+  expect(await disabled(page)).toBe(true);
+});
+
+test("a recusa prevalece na aba mesmo se o aceite antigo não puder ser apagado", async ({ page }) => {
+  await page.goto(home);
+  await page.locator("[data-cookie-accept]").click();
+  await page.evaluate(() => {
+    const fail = () => { throw new DOMException("Somente leitura", "SecurityError"); };
     Object.defineProperty(window, "localStorage", {
-      get() { throw new DOMException("Bloqueado", "SecurityError"); },
+      value: { getItem: localStorage.getItem.bind(localStorage), setItem: fail, removeItem: fail },
     });
   });
-  for (const url of [home, privacy]) {
-    await page.goto(url);
-    await page.locator("[data-cookie-accept]").click();
-    const settings = page.locator("footer [data-cookie-settings]");
-    const dialog = page.getByRole("dialog");
-    await settings.click();
-    await expect(dialog).toContainText("Você aceitou");
-    await dialog.getByRole("button", { name: "Recusar" }).click();
-    await settings.click();
-    await expect(dialog).toContainText("Você recusou");
-    await expect(page.locator("script[data-ga4]")).toHaveCount(0);
-  }
+  await page.locator("[data-cookie-settings]").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Recusar" }).click();
+  expect(await preference(page)).toBe("granted");
+  await page.goto(privacy);
+  expect(await disabled(page)).toBe(true);
+  await page.locator("main [data-cookie-settings]").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Aceitar" }).click();
+  await page.reload();
+  expect(await disabled(page)).toBe(false);
 });
+
+test("uma falha na tag permite tentar de novo após novo consentimento", async ({ page }) => {
+  let attempts = 0;
+  await page.route(tagURL, (route) => {
+    if (++attempts === 1) return route.abort();
+    return route.fulfill({ contentType: "application/javascript", body: "window.tagLoaded = true;" });
+  });
+  await page.goto(home);
+  await page.locator("[data-cookie-accept]").click();
+  await expect.poll(() => attempts).toBe(1);
+  await expect(page.locator("script[data-ga4]")).toHaveCount(0);
+  for (const name of ["Recusar", "Aceitar"]) {
+    await page.locator("[data-cookie-settings]").click();
+    await page.getByRole("dialog").getByRole("button", { name }).click();
+  }
+  await expect.poll(() => page.evaluate(() => window.tagLoaded)).toBe(true);
+  expect(attempts).toBe(2);
+  expect((await commands(page)).filter(([command]) => command === "config")).toHaveLength(1);
+});
+
+test("limpar a decisão em outra aba mantém o controle em foco acima do aviso", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 690 });
+  await page.goto(home);
+  await page.locator("[data-cookie-reject]").click();
+  const other = await context.newPage();
+  await other.goto(privacy);
+  await page.bringToFront();
+  const settings = page.locator("footer [data-cookie-settings]");
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.locator('footer a[href="formulario.pdf"]').press("Tab");
+  await expect(settings).toBeFocused();
+  await expect(settings).toHaveCSS("outline-style", "solid");
+  await other.evaluate(() => localStorage.clear());
+  const banner = page.locator("[data-cookie-banner]");
+  await expect(banner).toBeVisible();
+  await expect(settings).toBeFocused();
+  await expect.poll(async () => {
+    const box = await settings.boundingBox();
+    return box.y + box.height <= (await banner.boundingBox()).y;
+  }).toBe(true);
+});
+
+for (const [storage, analytics] of [[true, false], [false, true], [false, false]]) {
+  test(`preferências com armazenamento ${storage ? "ativo" : "bloqueado"} e medição ${analytics ? "ativa" : "bloqueada"}`, async ({ page }) => {
+    if (!analytics) await page.route("**/analytics.js", (route) => route.abort("blockedbyclient"));
+    if (!storage) {
+      await page.addInitScript(() => {
+        for (const area of ["localStorage", "sessionStorage"]) {
+          Object.defineProperty(window, area, {
+            get() { throw new DOMException("Bloqueado", "SecurityError"); },
+          });
+        }
+      });
+    }
+    for (const url of [home, privacy]) {
+      await page.goto(url);
+      await page.locator("[data-cookie-accept]").click();
+      const settings = page.locator("footer [data-cookie-settings]");
+      const dialog = page.getByRole("dialog");
+      if (!storage) {
+        await expect(dialog).toContainText("Não foi possível salvar");
+        await dialog.getByRole("button", { name: "Fechar" }).click();
+      }
+      await settings.click();
+      await expect(dialog).toContainText("Você aceitou");
+      if (analytics) expect(await disabled(page)).toBe(false);
+      await dialog.getByRole("button", { name: "Recusar" }).click();
+      if (storage) await settings.click();
+      await expect(dialog).toContainText("Você recusou");
+      if (analytics) expect(await disabled(page)).toBe(true);
+      else await expect(page.locator("script[data-ga4]")).toHaveCount(0);
+      if (storage) await page.evaluate(() => localStorage.clear());
+    }
+  });
+}

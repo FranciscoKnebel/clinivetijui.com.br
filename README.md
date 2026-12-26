@@ -3,7 +3,7 @@
 [![Deploy static content to Pages](https://github.com/FranciscoKnebel/clinivetijui.com.br/actions/workflows/static.yml/badge.svg)](https://github.com/FranciscoKnebel/clinivetijui.com.br/actions/workflows/static.yml)
 [![Validate](https://github.com/FranciscoKnebel/clinivetijui.com.br/actions/workflows/validate.yml/badge.svg)](https://github.com/FranciscoKnebel/clinivetijui.com.br/actions/workflows/validate.yml)
 
-[![Alt text](logo.png "Clinivet")](https://clinivetijui.com.br)
+[![Clinivet](logo.png)](https://clinivetijui.com.br)
 
 Site estático em HTML, CSS e JavaScript, publicado pelo GitHub Pages.
 
@@ -11,8 +11,8 @@ Site estático em HTML, CSS e JavaScript, publicado pelo GitHub Pages.
 
 ```bash
 npm ci
-npm start          # http://localhost:3000
 npm run lint:html  # valida o HTML das páginas
+npm start          # http://localhost:3000
 ```
 
 O workflow `Validate` verifica HTML, links internos, layout e acessibilidade em cada pull request.
@@ -39,8 +39,12 @@ done
 ## Privacidade e cookies
 
 A política fica em [`/privacidade/`](privacidade/index.html). Mantenha o redirecionamento em
-[`politica.html`](politica.html) para os links antigos.
+[`politica.html`](politica.html) para os links antigos. Com JavaScript, ele preserva os parâmetros e
+a âncora. Sem JavaScript, o redirecionamento estático leva à seção de cookies, que inclui um
+link para o início da política.
 
 [`consent.js`](consent.js) exibe o aviso e as preferências nas duas páginas. Só confirmar uma escolha altera
-o valor de `clinivet-cookie-consent` no armazenamento local. [`analytics.js`](analytics.js) escuta o evento
+o valor de `clinivet-cookie-consent` no armazenamento local. Se a gravação falhar, a página avisa
+o visitante. Ao recusar, tenta apagar o aceite anterior e, se isso falhar, guardar a recusa na aba.
+[`analytics.js`](analytics.js) escuta o evento
 `clinivet:consent` e carrega o Google Analytics 4 apenas após o aceite.
